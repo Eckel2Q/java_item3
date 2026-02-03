@@ -58,6 +58,9 @@ public class Player {
 	boolean canShoot = true;
 	boolean isShooting = false;
 	boolean powerUpExists = false;
+
+	boolean isShieldHeld = false;
+	long shieldCooldownEnd = 0;
 	
 	Enemy[] enemies = new Enemy[13];
 
@@ -132,6 +135,15 @@ public class Player {
 	public void setSpawning(boolean b) {
 		powerUpExists = b;
 	}
+
+	public void setShield(boolean b) {
+		isShieldHeld = b;
+	}
+
+	public boolean isShieldActive() {
+		return isShieldHeld && System.currentTimeMillis() > shieldCooldownEnd;
+	}
+
 		/*
 		 * Determines if the tiles near the object are blocked or not
 		 * @param x,y The x and y coordinates of the object
@@ -366,8 +378,30 @@ public class Player {
 				pUpX += pUpSpeed;
 			}
 				
-				
 		
+		// Bullet collisions
+		for (Enemy e : enemies) {
+			if (e.bullets != null) {
+				for (int i = 0; i < e.bullets.size(); i++) {
+					Bullet b = e.bullets.get(i);
+					Rectangle pRect = new Rectangle((int)(x - width/2), (int)(y - height/2), width, height);
+					if (pRect.intersects(b.getBounds())) {
+						if (isShieldActive()) {
+							// Block
+							shieldCooldownEnd = System.currentTimeMillis() + 7000;
+							e.bullets.remove(i);
+							i--;
+						} else {
+							// Hit
+							health -= 10;
+							e.bullets.remove(i);
+							i--;
+						}
+					}
+				}
+			}
+		}
+
 	
 		x = tempX;
 		y = tempY;
@@ -399,6 +433,22 @@ public class Player {
 				g.setColor(Color.orange);
 				g.fillRect((int)(camX + pUpX), (int) (camY + pUpY), 5, 5);
 				}
+			
+			if (isShieldActive()) {
+				g.setColor(new Color(0, 255, 255, 100));
+				g.drawOval((int) (camX + x - width), (int) (camY + y - height), width * 2, height * 2);
+			}
+		}
+
+		public void drawHUD(Graphics g) {
+			if (System.currentTimeMillis() > shieldCooldownEnd) {
+				g.setColor(Color.CYAN);
+				g.drawString("Shield Ready (Hold L-Shift)", 20, 50);
+			} else {
+				long timeLeft = (shieldCooldownEnd - System.currentTimeMillis()) / 1000;
+				g.setColor(Color.GRAY);
+				g.drawString("Shield Cooldown: " + (timeLeft + 1), 20, 50);
+			}
 		}
 		
 		

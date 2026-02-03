@@ -167,6 +167,8 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener, Mo
 			
 		}
 		
+		p.drawHUD(g);
+		
 		}
 		
 		if (State == State.ENDGAME) {
@@ -210,6 +212,10 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener, Mo
 			p.setJump(true);
 		}
 		
+		if (key == KeyEvent.VK_SHIFT) {
+			p.setShield(true);
+		}
+		
 		
 		if (powerUpsUsed < 5 && p.powerUpExists == false) {
 		if (key == KeyEvent.VK_SPACE) {
@@ -238,6 +244,10 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener, Mo
 			
 			p.setDirectionLeft(false);
 			//System.out.println("Left Released");
+		}
+		
+		if (key == KeyEvent.VK_SHIFT) {
+			p.setShield(false);
 		}
 		
 		
