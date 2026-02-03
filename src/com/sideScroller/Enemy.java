@@ -2,6 +2,7 @@ package com.sideScroller;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.util.ArrayList;
 
 public class Enemy {
 	
@@ -36,6 +37,9 @@ public class Enemy {
 	
 	int health;
 	int attackDamage;
+
+	public ArrayList<Bullet> bullets = new ArrayList<>();
+	long lastShotTime = System.currentTimeMillis();
 
 	public Enemy(Map m) {
 		map = m;
@@ -178,6 +182,25 @@ public class Enemy {
 	x = tempX;
 	y = tempY;
 		
+	// Shooting logic
+	long currentTime = System.currentTimeMillis();
+	if (health > 0 && currentTime - lastShotTime > 3000) {
+		double dir = isMovingRight ? 1 : -1;
+		bullets.add(new Bullet(x, y, dir));
+		lastShotTime = currentTime;
+	}
+
+	// Update bullets
+	for (int i = 0; i < bullets.size(); i++) {
+		bullets.get(i).update();
+		// Remove bullets that travel too far (optional, but good for performance)
+		double bx = bullets.get(i).getX();
+		if (Math.abs(bx - x) > 1000) { // simple distance check
+			bullets.remove(i);
+			i--;
+		}
+	}
+
 	}
 	
 	
@@ -197,6 +220,10 @@ public class Enemy {
 			g.fillRect((int) (camX + x - width/2),(int) (camY + y - height/2), width, height);
 			g.setColor(Color.green);
 			g.fillRect((int) (camX + x - width/2),(int) (camY + y - height/2 - 7), (int) ((health/100.0)*width), height / 6);
+		}
+		
+		for (Bullet b : bullets) {
+			b.draw(g, camX, camY);
 		}
 	}
 	
